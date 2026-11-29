@@ -1,0 +1,30 @@
+/* PKM Book Reader - the EPUB view. Loaded after reader.css, whose toolbar,
+   side panel, cards, popup and menu it reuses. */
+:root { --fs: 1; }
+#chapname { opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
+#progress { min-width: 3em; text-align: right; opacity: .6; font-variant-numeric: tabular-nums; }
+
+/* The text column (36em at the reader's text size), with the note column at its right. */
+#col {
+  font-size: calc(17px * var(--fs));
+  width: min(36em, 100% - 24px);
+  margin: 0 auto;
+}
+#viewer:not(.compact) #col { width: min(36em, 100% - 24px - 262px); padding-right: 262px; }
+.chap { position: relative; margin-bottom: 14px; }
+.paper {
+  box-sizing: border-box; padding: 2.2em 2.6em 2.6em;
+  background: white; color: #1b1b1b; box-shadow: 0 1px 4px rgb(0 0 0 / .35);
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif; line-height: 1.5;
+  overflow-wrap: break-word;
+}
+.paper a { color: #1a5fb4; }
+.paper img, .paper svg, .paper video { max-width: 100%; height: auto; }
+.paper pre { white-space: pre-wrap; }
+.bookText { cursor: text; }
+.bookText ::selection { background: rgb(0 90 255 / .25); }
+
+/* Highlights, drawn over the text without changing it. */
+::highlight(pkm-bilen) { background-color: rgb(255 214 0 / .45); }
+::highlight(pkm-claude) { background-color: rgb(80 170 255 / .35); }
+::highlight(pkm-active) { background-color: rgb(255 150 0 / .55); }

@@ -1,9 +1,9 @@
 {
   "name": "pkm-pdf-reader",
-  "displayName": "PKM PDF Reader",
-  "description": "Read the vault's PDF books in VS Code, highlight and annotate them, and see Claude's notes in the margin. Every mark is saved at once to <book>.annotations.json beside the PDF.",
+  "displayName": "PKM Book Reader",
+  "description": "Read the vault's PDF and EPUB books in VS Code, highlight and annotate them, and see Claude's notes in the margin. Every mark is saved at once to <book>.annotations.json beside the book.",
   "publisher": "bilen",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "license": "UNLICENSED",
   "engines": { "vscode": "^1.90.0" },
   "categories": ["Other"],
@@ -15,6 +15,12 @@
         "viewType": "pkmPdfReader.reader",
         "displayName": "PKM PDF Reader",
         "selector": [{ "filenamePattern": "*.pdf" }],
+        "priority": "default"
+      },
+      {
+        "viewType": "pkmPdfReader.epub",
+        "displayName": "PKM EPUB Reader",
+        "selector": [{ "filenamePattern": "*.epub" }],
         "priority": "default"
       }
     ]
