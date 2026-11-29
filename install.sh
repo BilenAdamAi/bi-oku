@@ -74,7 +74,7 @@ if command -v zip >/dev/null; then
   (cd "$build" && zip -q -r -X "$out" "${items[@]}")
 elif [ -x /c/Windows/System32/tar.exe ]; then
   # Windows (Git Bash has no zip): the bsdtar that ships with Windows writes zip files.
-  (cd "$build" && /c/Windows/System32/tar.exe -a -c -f "$(basename "$out")" "${items[@]}")
+  (cd "$build" && /c/Windows/System32/tar.exe --format zip -c -f "$(basename "$out")" "${items[@]}")
 elif command -v python3 >/dev/null; then
   (cd "$build" && python3 -c 'import sys,zipfile,os
 z=zipfile.ZipFile(sys.argv[1],"w",zipfile.ZIP_DEFLATED)
