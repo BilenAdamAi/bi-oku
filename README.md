@@ -35,4 +35,4 @@ Every change is written at once to `<book>.annotations.json` beside the PDF (`Bo
 - `page` is the PDF page (1-based). `rects` are `[left, top, width, height]` as fractions of the page.
 - **Claude writes** notes (`type: "note"`, `author: "Claude"`) placed by `on` (the id of a highlight it answers), or `near` (a few words on the page; matched ignoring case, spaces and hyphens), or neither (top of the page). Claude can also highlight with `type: "highlight"`, `author: "Claude"` and `quote` (exact words on the page) instead of `rects`; the reader finds the words.
 - Claude writes the file the same safe way (whole file to a temp name in `Books/`, then rename), and gives every new item a unique `id`.
-- An edit adds `modified`. Like the PDFs, the notes files are ignored by git and stay on the machine where they were made.
+- An edit adds `modified`. The notes files are in git with the PDFs, so a book and its notes travel to every machine with the repo.
