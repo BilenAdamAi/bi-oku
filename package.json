@@ -3,7 +3,7 @@
   "displayName": "bi-oku",
   "description": "Read PDF and EPUB books in VS Code, highlight and annotate them, and see Claude's notes in the margin. Every mark is saved at once to <book>.annotations.json beside the book.",
   "publisher": "bilen",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "license": "MIT",
   "engines": { "vscode": "^1.90.0" },
   "categories": ["Other"],

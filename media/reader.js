@@ -202,7 +202,7 @@ viewer.addEventListener('scroll', () => {
     if (document.activeElement !== $('pageno')) $('pageno').value = p.num;
     markOutline();
     clearTimeout(pageT);
-    pageT = setTimeout(() => { if (p.num !== lastPosted) { lastPosted = p.num; vscode.postMessage({ type: 'page', page: p.num }); } }, 600);
+    pageT = setTimeout(() => { if (p.num !== lastPosted) { lastPosted = p.num; vscode.postMessage({ type: 'page', page: p.num, pages: pages.length }); } }, 600);
   });
 });
 $('pageno').addEventListener('keydown', (e) => {
@@ -341,14 +341,21 @@ document.addEventListener('mouseup', (e) => {
   if (closest(e.target, '#selbar, #popup, #toolbar')) return;
   setTimeout(checkSelection, 0);
 });
+// The selected text goes to the extension for .bi-oku/now.json (Claude reads it).
+let lastSel = 'null';
+function reportSelection(s) {
+  const k = JSON.stringify(s);
+  if (k !== lastSel) { lastSel = k; vscode.postMessage({ type: 'selection', selection: s }); }
+}
 function checkSelection() {
   const sel = getSelection();
-  if (!sel || sel.isCollapsed || !clean(sel.toString())) { hideSelbar(); return; }
+  if (!sel || sel.isCollapsed || !clean(sel.toString())) { hideSelbar(); reportSelection(null); return; }
   const range = sel.getRangeAt(0);
   const p = pageOfNode(range.startContainer), p2 = pageOfNode(range.endContainer);
   if (!p || !p.text || !p.text.contains(range.startContainer)) { hideSelbar(); return; }
   if (p !== p2) { status('Select within one page', true); hideSelbar(); return; }
   pending = { p, range: range.cloneRange(), text: clean(sel.toString()) };
+  reportSelection({ text: pending.text, page: p.num });
   const r = range.getBoundingClientRect(), bar = $('selbar');
   bar.hidden = false;
   bar.style.left = Math.min(window.innerWidth - bar.offsetWidth - 8, Math.max(8, r.left)) + 'px';

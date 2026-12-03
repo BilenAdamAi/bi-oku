@@ -18,6 +18,32 @@ A VS Code extension for reading the books in `Books/`, PDF and EPUB. Bilen highl
 
 **EPUB:** the whole book is one scrolling column, a chapter per sheet, laid out with the publisher's own stylesheet and fonts (so italics, small caps and drop caps are as in the book). The toolbar shows the chapter you are in, how far into the book you are, and the text size (− / +). Links inside the book (notes, cross-references) jump to their place; web links open in the browser. An EPUB has no pages: marks are placed by chapter.
 
+## Claude sees what you read
+
+bi-oku writes where you are to `.bi-oku/now.json` in the workspace folder that holds the book: the book in front, its PDF page (and page count) or EPUB chapter (and how far into the book), and the text you have selected, with the page or chapter it is in. The file changes as you scroll or select; it says `"open": false` when the book is closed. Books outside the workspace are not reported. Add `.bi-oku/` to the workspace's `.gitignore`.
+
+A Claude Code hook, `hook/now-reading.pl` (Perl, core modules only), passes it to Claude with every prompt, so "what does this mean?" or "add a note here" needs no page number or quote. It prints nothing when no book is open or the file is older than 12 hours. Add it to the workspace's `.claude/settings.json` (path as installed there):
+
+```json
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [ { "type": "command", "timeout": 10,
+          "command": "perl .claude/tools/bi-oku/hook/now-reading.pl 2>/dev/null || true" } ] }
+    ]
+  }
+}
+```
+
+Start a new Claude session after adding the hook. Claude then sees, for example:
+
+```
+[bi-oku] Reading now in the bi-oku reader: Books/Make it stick.pdf
+Position: PDF page 4 of 250 (PDF pages, not printed page numbers)
+Selected text (page 4): "Retrieval practice"
+Highlights and notes for this book: Books/Make it stick.annotations.json (its format is in …/README.md).
+```
+
 ## The notes file
 
 Every change is written at once to `<book>.annotations.json` beside the book (`Books/<book>.pdf` or `Books/<book>.epub` → `Books/<book>.annotations.json`). The extension reads the file, changes it and writes it again each time (temp file, then rename), so outside edits are never overwritten by a stale copy. It watches the file, so an edit from Claude shows in the open reader within a moment. The book itself is never written; marks made in a PDF here are not seen by Okular or Papers, and theirs are drawn here as part of the page but can't be edited.

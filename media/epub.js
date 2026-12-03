@@ -299,7 +299,9 @@ viewer.addEventListener('scroll', () => {
     $('progress').textContent = Math.round(100 * viewer.scrollTop / max) + '%';
     markOutline();
     clearTimeout(placeT);
-    placeT = setTimeout(() => vscode.postMessage({ type: 'place', place: place() }), 600);
+    const progress = Math.round(100 * viewer.scrollTop / max);
+    placeT = setTimeout(() => vscode.postMessage({ type: 'place', place: place(),
+      chapter: c.ref, chapterTitle: c.title || '', progress }), 600);
   });
 });
 
@@ -451,14 +453,21 @@ document.addEventListener('mouseup', (e) => {
   if (closest(e.target, '#selbar, #popup, #toolbar, #sidebar, #ctxmenu')) return;
   setTimeout(checkSelection, 0);
 });
+// The selected text goes to the extension for .bi-oku/now.json (Claude reads it).
+let lastSel = 'null';
+function reportSelection(s) {
+  const k = JSON.stringify(s);
+  if (k !== lastSel) { lastSel = k; vscode.postMessage({ type: 'selection', selection: s }); }
+}
 function checkSelection() {
   const sel = getSelection();
-  if (!sel || sel.isCollapsed || !clean(sel.toString())) { hideSelbar(); return; }
+  if (!sel || sel.isCollapsed || !clean(sel.toString())) { hideSelbar(); reportSelection(null); return; }
   const range = sel.getRangeAt(0);
   const c = closest(range.startContainer, '.chap'), c2 = closest(range.endContainer, '.chap');
   if (!c || !closest(range.startContainer, '.bookText')) { hideSelbar(); return; }
   if (c !== c2) { status('Select within one chapter', true); hideSelbar(); return; }
   pending = { c: c._c, range: range.cloneRange(), text: clean(sel.toString()) };
+  reportSelection({ text: pending.text, chapter: c._c.ref, chapterTitle: c._c.title || '' });
   const r = range.getBoundingClientRect(), bar = $('selbar');
   bar.hidden = false;
   bar.style.left = Math.min(window.innerWidth - bar.offsetWidth - 8, Math.max(8, r.left)) + 'px';

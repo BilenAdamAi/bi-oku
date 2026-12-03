@@ -25,10 +25,51 @@ function readAnns(file, bookName) {
   return data;
 }
 
-function writeAnns(file, data) {
+function writeJson(file, data) {
   const tmp = path.join(path.dirname(file), '.' + path.basename(file) + '.' + process.pid + '.tmp');
   fs.writeFileSync(tmp, JSON.stringify(data, null, 2) + '\n', 'utf8');
   fs.renameSync(tmp, file);
+}
+
+// ---------------------------------------------------------------- now reading
+// Where you are reading, for Claude: the book last in front, its page or
+// chapter, and the text selected in it, written to .bi-oku/now.json in the
+// book's workspace folder whenever one of them changes. A Claude Code hook
+// (hook/now-reading.pl) adds it to every prompt. Books outside the workspace
+// are not reported.
+let front = null;   // the tracker of the book last in front
+function nowReading(panel, bookPath, format) {
+  const folder = vscode.workspace.getWorkspaceFolder(vscode.Uri.file(bookPath));
+  const rel = (p) => path.relative(folder.uri.fsPath, p).split(path.sep).join('/');
+  const state = folder ? { open: true, book: rel(bookPath), format, notes: rel(annPathFor(bookPath)), selection: null } : null;
+  let last = '';
+  const t = {
+    write() {
+      if (!state || front !== t) return;
+      const key = JSON.stringify(state);
+      if (key === last) return;
+      last = key;
+      try {
+        const dir = path.join(folder.uri.fsPath, '.bi-oku');
+        fs.mkdirSync(dir, { recursive: true });
+        writeJson(path.join(dir, 'now.json'), { ...state, updated: new Date().toISOString() });
+      } catch (e) { console.log('[bi-oku] now.json not written: ' + e.message); }
+    },
+    update(fields) {
+      if (!state) return;
+      Object.assign(state, fields);
+      if (panel.active || !front) front = t;
+      t.write();
+    },
+  };
+  panel.onDidChangeViewState(() => { if (panel.active && front !== t) { front = t; last = ''; t.write(); } });
+  panel.onDidDispose(() => {
+    if (front !== t) return;
+    state && Object.assign(state, { open: false, selection: null });
+    last = ''; t.write(); front = null;
+  });
+  if (panel.active || !front) front = t;
+  return t;
 }
 
 // The notes file of one open book: send, change, watch. Shared by both readers.
@@ -47,7 +88,7 @@ function notesChannel(panel, bookPath) {
     catch (e) { post({ type: 'error', text: 'Not saved: the notes file can\'t be read (' + e.message + ')' }); return; }
     fn(data.annotations);
     data.book = bookName;
-    try { writeAnns(annFile, data); post({ type: 'saved' }); }
+    try { writeJson(annFile, data); post({ type: 'saved' }); }
     catch (e) { post({ type: 'error', text: 'Not saved: ' + e.message }); }
     send();
   };
@@ -128,12 +169,14 @@ class PdfProvider {
     const wv = panel.webview;
     wv.options = { enableScripts: true, localResourceRoots: [media, pdfDir] };
     const notes = notesChannel(panel, pdfPath);
+    const now = nowReading(panel, pdfPath, 'pdf');
 
     const stateKey = 'lastPage:' + pdfPath;
     wv.onDidReceiveMessage((m) => {
       if (notes.handle(m)) return;
       switch (m.type) {
         case 'ready':
+          now.update({ page: this.context.globalState.get(stateKey, 1) });
           notes.post({
             type: 'init',
             title: pdfName.replace(/\.pdf$/i, ''),
@@ -146,6 +189,10 @@ class PdfProvider {
           break;
         case 'page':
           this.context.globalState.update(stateKey, m.page);
+          now.update({ page: m.page, pages: m.pages });
+          break;
+        case 'selection':
+          now.update({ selection: m.selection || null });
           break;
         case 'pref':
           if (m.key === 'sidebar') this.context.globalState.update('sidebar', String(m.value || ''));
@@ -232,6 +279,7 @@ class EpubProvider {
     const wv = panel.webview;
     wv.options = { enableScripts: true, localResourceRoots: [media] };
     const notes = notesChannel(panel, epubPath);
+    const now = nowReading(panel, epubPath, 'epub');
     let zip = null;
     const getZip = () => zip || (zip = openZip(epubPath));
 
@@ -240,6 +288,7 @@ class EpubProvider {
       if (notes.handle(m)) return;
       switch (m.type) {
         case 'ready':
+          now.update({});
           notes.post({
             type: 'init',
             title: epubName.replace(/\.epub$/i, ''),
@@ -265,6 +314,10 @@ class EpubProvider {
         }
         case 'place':
           this.context.globalState.update(stateKey, m.place);
+          now.update({ chapter: m.chapter || null, chapterTitle: m.chapterTitle || null, progress: m.progress });
+          break;
+        case 'selection':
+          now.update({ selection: m.selection || null });
           break;
         case 'pref':
           if (m.key === 'sidebar') this.context.globalState.update('sidebar', String(m.value || ''));
