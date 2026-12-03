@@ -1,4 +1,4 @@
-// PKM PDF Reader - the webview side.
+// bi-oku - the PDF webview.
 //
 // Draws the PDF with pdf.js (canvas + text layer, pages rendered lazily),
 // lets Bilen select text and highlight it, with or without a note, and shows

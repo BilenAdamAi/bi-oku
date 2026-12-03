@@ -1,4 +1,4 @@
-// PKM Book Reader - the EPUB webview.
+// bi-oku - the EPUB webview.
 //
 // Reads the EPUB through the extension (which unzips it), lays out the whole
 // book as one scrolling column of chapters with the publisher's stylesheet
@@ -391,13 +391,13 @@ function flashing(a) { return Date.now() < flashUntil && (a.id === flashId || a.
 let hoverId = null;
 function drawHighlights() {
   if (!hasHighlights) return;
-  const sets = { 'pkm-bilen': [], 'pkm-claude': [], 'pkm-active': [] };
+  const sets = { 'oku-bilen': [], 'oku-claude': [], 'oku-active': [] };
   for (const a of anns) {
     if (a.type !== 'highlight') continue;
     const L = locate(a); if (!L || L.e <= L.s) continue;
     const r = rangeAt(L.c, L.s, L.e); if (!r) continue;
-    sets[isClaude(a) ? 'pkm-claude' : 'pkm-bilen'].push(r);
-    if (flashing(a) || a.id === hoverId) sets['pkm-active'].push(r);
+    sets[isClaude(a) ? 'oku-claude' : 'oku-bilen'].push(r);
+    if (flashing(a) || a.id === hoverId) sets['oku-active'].push(r);
   }
   for (const [k, v] of Object.entries(sets)) CSS.highlights.set(k, new Highlight(...v));
 }

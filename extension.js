@@ -1,4 +1,4 @@
-// PKM Book Reader - the extension host side.
+// bi-oku - the extension host side.
 //
 // Opens PDFs (media/reader.js, drawn by pdf.js) and EPUBs (media/epub.js) in a
 // webview and keeps the book's marks in <book>.annotations.json beside the
@@ -151,7 +151,7 @@ class PdfProvider {
           if (m.key === 'sidebar') this.context.globalState.update('sidebar', String(m.value || ''));
           break;
         case 'log':
-          console.log('[pkm-pdf-reader]', m.text);
+          console.log('[bi-oku-pdf]', m.text);
           break;
       }
     });
@@ -274,7 +274,7 @@ class EpubProvider {
           if (/^(https?|mailto):/i.test(m.url)) vscode.env.openExternal(vscode.Uri.parse(m.url));
           break;
         case 'log':
-          console.log('[pkm-epub-reader]', m.text);
+          console.log('[bi-oku-epub]', m.text);
           break;
       }
     });
@@ -302,8 +302,8 @@ class EpubProvider {
 function activate(context) {
   const opts = { webviewOptions: { retainContextWhenHidden: true }, supportsMultipleEditorsPerDocument: false };
   context.subscriptions.push(
-    vscode.window.registerCustomEditorProvider('pkmPdfReader.reader', new PdfProvider(context), opts),
-    vscode.window.registerCustomEditorProvider('pkmPdfReader.epub', new EpubProvider(context), opts));
+    vscode.window.registerCustomEditorProvider('biOku.pdf', new PdfProvider(context), opts),
+    vscode.window.registerCustomEditorProvider('biOku.epub', new EpubProvider(context), opts));
 }
 
 function deactivate() {}

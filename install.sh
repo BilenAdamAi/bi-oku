@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Build the PKM Book Reader (PDF and EPUB) as a .vsix and install it into VS Code.
-#   bash .claude/tools/pdf-reader/install.sh
+# Build the bi-oku (PDF and EPUB) as a .vsix and install it into VS Code.
+#   bash install.sh
 # Downloads pdf.js (into media/pdfjs/, ignored by git) the first time.
 # Needs curl, unzip and the `code` command, plus zip (or, on Windows in Git
 # Bash, the system tar.exe; or python3) to pack the .vsix. After installing, reload
@@ -35,7 +35,7 @@ cat > "$build/extension.vsixmanifest" <<EOF
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">
   <Metadata>
     <Identity Language="en-US" Id="$name" Version="$version" Publisher="$publisher" />
-    <DisplayName>PKM Book Reader</DisplayName>
+    <DisplayName>bi-oku</DisplayName>
     <Description xml:space="preserve">Read PDF and EPUB books, highlight and annotate them; marks saved at once beside the book.</Description>
     <Categories>Other</Categories>
     <Properties>

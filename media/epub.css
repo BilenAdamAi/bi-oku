@@ -1,4 +1,4 @@
-/* PKM Book Reader - the EPUB view. Loaded after reader.css, whose toolbar,
+/* bi-oku - the EPUB view. Loaded after reader.css, whose toolbar,
    side panel, cards, popup and menu it reuses. */
 :root { --fs: 1; }
 #chapname { opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
@@ -25,6 +25,6 @@
 .bookText ::selection { background: rgb(0 90 255 / .25); }
 
 /* Highlights, drawn over the text without changing it. */
-::highlight(pkm-bilen) { background-color: rgb(255 214 0 / .45); }
-::highlight(pkm-claude) { background-color: rgb(80 170 255 / .35); }
-::highlight(pkm-active) { background-color: rgb(255 150 0 / .55); }
+::highlight(oku-bilen) { background-color: rgb(255 214 0 / .45); }
+::highlight(oku-claude) { background-color: rgb(80 170 255 / .35); }
+::highlight(oku-active) { background-color: rgb(255 150 0 / .55); }

@@ -1,8 +1,8 @@
-# PKM Book Reader (PDF and EPUB)
+# bi-oku (PDF and EPUB)
 
-A VS Code extension for reading the books in `Books/`, PDF and EPUB. Bilen highlights and writes notes; Claude reads them and writes notes back; both show up at once, with no saving, closing or reopening. Built on 2026-11-28 on the thinking machine for PDFs (pdf.js draws the pages); the EPUB reader was added on 2026-11-29. The folder keeps its old name, `pdf-reader`.
+A VS Code extension for reading the books in `Books/`, PDF and EPUB. Bilen highlights and writes notes; Claude reads them and writes notes back; both show up at once, with no saving, closing or reopening. Built on 2026-11-28 on the thinking machine for PDFs (pdf.js draws the pages); the EPUB reader was added on 2026-11-29.
 
-**Install or update:** `bash .claude/tools/pdf-reader/install.sh`, then *Developer: Reload Window*. PDFs and EPUBs then open in the reader (to use another viewer: right-click the file › *Open With…*).
+**Install or update:** `bash install.sh`, then *Developer: Reload Window*. PDFs and EPUBs then open in the reader (to use another viewer: right-click the file › *Open With…*).
 
 ## Using it
 

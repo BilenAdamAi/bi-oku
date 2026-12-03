@@ -1,7 +1,7 @@
 {
-  "name": "pkm-pdf-reader",
-  "displayName": "PKM Book Reader",
-  "description": "Read the vault's PDF and EPUB books in VS Code, highlight and annotate them, and see Claude's notes in the margin. Every mark is saved at once to <book>.annotations.json beside the book.",
+  "name": "bi-oku",
+  "displayName": "bi-oku",
+  "description": "Read PDF and EPUB books in VS Code, highlight and annotate them, and see Claude's notes in the margin. Every mark is saved at once to <book>.annotations.json beside the book.",
   "publisher": "bilen",
   "version": "0.4.0",
   "license": "UNLICENSED",
@@ -12,14 +12,14 @@
   "contributes": {
     "customEditors": [
       {
-        "viewType": "pkmPdfReader.reader",
-        "displayName": "PKM PDF Reader",
+        "viewType": "biOku.pdf",
+        "displayName": "bi-oku (PDF)",
         "selector": [{ "filenamePattern": "*.pdf" }],
         "priority": "default"
       },
       {
-        "viewType": "pkmPdfReader.epub",
-        "displayName": "PKM EPUB Reader",
+        "viewType": "biOku.epub",
+        "displayName": "bi-oku (EPUB)",
         "selector": [{ "filenamePattern": "*.epub" }],
         "priority": "default"
       }
