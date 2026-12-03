@@ -28,7 +28,7 @@ publisher=$(sed -n 's/.*"publisher": *"\([^"]*\)".*/\1/p' package.json | head -1
 version=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' package.json | head -1)
 build="$(mktemp -d)"
 mkdir -p "$build/extension"
-cp package.json extension.js README.md "$build/extension/"
+cp package.json extension.js README.md LICENSE "$build/extension/"
 cp -r media "$build/extension/"
 cat > "$build/extension.vsixmanifest" <<EOF
 <?xml version="1.0" encoding="utf-8"?>

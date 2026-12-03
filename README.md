@@ -63,3 +63,7 @@ Every change is written at once to `<book>.annotations.json` beside the book (`B
 - **Claude writes** notes (`type: "note"`, `author: "Claude"`) placed by `on` (the id of a highlight it answers), or `near` (a few words on the page or in the chapter; matched ignoring case, spaces and hyphens), or neither (top of the page or chapter). Claude can also highlight with `type: "highlight"`, `author: "Claude"` and `quote` (exact words) instead of `rects` or offsets; the reader finds the words.
 - Claude writes the file the same safe way (whole file to a temp name in `Books/`, then rename), and gives every new item a unique `id`.
 - An edit adds `modified`. The notes files are in git with the books, so a book and its notes travel to every machine with the repo.
+
+## License
+
+[MIT](LICENSE)
