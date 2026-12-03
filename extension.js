@@ -33,15 +33,24 @@ function writeJson(file, data) {
 
 // ---------------------------------------------------------------- now reading
 // Where you are reading, for Claude: the book last in front, its page or
-// chapter, and the text selected in it, written to .bi-oku/now.json in the
-// book's workspace folder whenever one of them changes. A Claude Code hook
-// (hook/now-reading.pl) adds it to every prompt. Books outside the workspace
-// are not reported.
+// chapter, and the text selected in it, written to .bi-oku/now.json whenever
+// one of them changes. The file goes in the root of the git repository that
+// holds the book (where Claude Code looks for its hooks), or else in the
+// book's workspace folder. A Claude Code hook (hook/now-reading.pl) adds it to
+// every prompt. Books in neither are not reported.
+function rootFor(bookPath) {
+  for (let d = path.dirname(bookPath); ; d = path.dirname(d)) {
+    if (fs.existsSync(path.join(d, '.git'))) return d;
+    if (path.dirname(d) === d) break;
+  }
+  const f = vscode.workspace.getWorkspaceFolder(vscode.Uri.file(bookPath));
+  return f ? f.uri.fsPath : null;
+}
 let front = null;   // the tracker of the book last in front
 function nowReading(panel, bookPath, format) {
-  const folder = vscode.workspace.getWorkspaceFolder(vscode.Uri.file(bookPath));
-  const rel = (p) => path.relative(folder.uri.fsPath, p).split(path.sep).join('/');
-  const state = folder ? { open: true, book: rel(bookPath), format, notes: rel(annPathFor(bookPath)), selection: null } : null;
+  const root = rootFor(bookPath);
+  const rel = (p) => path.relative(root, p).split(path.sep).join('/');
+  const state = root ? { open: true, book: rel(bookPath), format, notes: rel(annPathFor(bookPath)), selection: null } : null;
   let last = '';
   const t = {
     write() {
@@ -50,7 +59,7 @@ function nowReading(panel, bookPath, format) {
       if (key === last) return;
       last = key;
       try {
-        const dir = path.join(folder.uri.fsPath, '.bi-oku');
+        const dir = path.join(root, '.bi-oku');
         fs.mkdirSync(dir, { recursive: true });
         writeJson(path.join(dir, 'now.json'), { ...state, updated: new Date().toISOString() });
       } catch (e) { console.log('[bi-oku] now.json not written: ' + e.message); }

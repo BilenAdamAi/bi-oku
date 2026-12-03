@@ -20,7 +20,7 @@ A VS Code extension for reading the books in `Books/`, PDF and EPUB. Bilen highl
 
 ## Claude sees what you read
 
-bi-oku writes where you are to `.bi-oku/now.json` in the workspace folder that holds the book: the book in front, its PDF page (and page count) or EPUB chapter (and how far into the book), and the text you have selected, with the page or chapter it is in. The file changes as you scroll or select; it says `"open": false` when the book is closed. Books outside the workspace are not reported. Add `.bi-oku/` to the workspace's `.gitignore`.
+bi-oku writes where you are to `.bi-oku/now.json` in the root of the git repository that holds the book (or, outside a repository, in its workspace folder): the book in front, its PDF page (and page count) or EPUB chapter (and how far into the book), and the text you have selected, with the page or chapter it is in. The file changes as you scroll or select; it says `"open": false` when the book is closed. Books in neither are not reported. Add `.bi-oku/` to that repository's `.gitignore`.
 
 A Claude Code hook, `hook/now-reading.pl` (Perl, core modules only), passes it to Claude with every prompt, so "what does this mean?" or "add a note here" needs no page number or quote. It prints nothing when no book is open or the file is older than 12 hours. Add it to the workspace's `.claude/settings.json` (path as installed there):
 
@@ -35,7 +35,7 @@ A Claude Code hook, `hook/now-reading.pl` (Perl, core modules only), passes it t
 }
 ```
 
-Start a new Claude session after adding the hook. Claude then sees, for example:
+Start a new Claude session after adding the hook, in that repository's folder (Claude Code reads the hooks and `now.json` of the folder it was started in). Claude then sees, for example:
 
 ```
 [bi-oku] Reading now in the bi-oku reader: Books/Make it stick.pdf
